@@ -1,47 +1,20 @@
-name: CI/CD Pipeline
+name: Python CI
 
-# 1. Triggers: When the pipeline should run
 on:
   push:
-    branches: [ "main" ]
+    branches: [master]
   pull_request:
-    branches: [ "main" ]
+    branches: [master]
 
-# 2. Jobs: What the pipeline will do
 jobs:
-  # Continuous Integration (Build & Test)
-  build-and-test:
+  syntax-check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository code
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
 
-      - name: Set up Node.js
-        uses: actions/setup-node@v4
+      - uses: actions/setup-python@v5
         with:
-          node-version: '20'
-          cache: 'npm'
+          python-version: "3.x"
 
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Run automated tests
-        run: npm test
-
-  # Continuous Deployment (Deploy to Production)
-  deploy:
-    needs: build-and-test # Ensures deployment only happens if tests pass
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    runs-on: ubuntu-latest
-
-    steps:
-      - name: Checkout repository code
-        uses: actions/checkout@v4
-
-      - name: Deploy application
-        env:
-          DEPLOY_API_KEY: ${{ secrets.DEPLOY_API_KEY }}
-        run: |
-          echo "Deploying application..."
-          # Add your deployment script or CLI commands here (e.g., AWS, Vercel, Docker)
+      - name: Check Python syntax
+        run: python -m compileall -q .
